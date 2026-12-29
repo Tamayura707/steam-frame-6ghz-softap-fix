@@ -51,7 +51,6 @@ See the [test timeline and limitations](docs/validation.md). If you share result
 
 ## Project credits and AI assistance
 
-- **Tamayura707** reproduced the fault, coordinated the investigation, reviewed the code and verified reconnection across repeated headset reboots.
 - **DSH** analyzed the runtime state, identified the parser issue and produced the original manual patch and systemd configuration.
 - **GPT (OpenAI)** assisted with log analysis and CPU profiling, wrote the diagnostic, installation and removal scripts, and prepared the multilingual documentation and releases.
 
