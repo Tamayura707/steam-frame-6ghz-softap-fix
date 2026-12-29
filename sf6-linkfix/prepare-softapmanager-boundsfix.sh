@@ -7,12 +7,13 @@ set -u
 SRC=/usr/bin/softapmanager
 DIR=/var/lib/sf6-exp
 DST=$DIR/softapmanager-boundsfix
-
+TMP=$DST.new.$$
 STATE=/run/sf6-linkfix-state
 SRC_SHA=8ddda336ddef4075737ead9178fb7a09bd55c085032b230f479171da597528c0
 PATCHED_SHA=497b7eb540933561c534054023e2f3ea8cccf6e61c51adafc2da928861fa7486
 PATCH_OFFSET=48204   # 0xbc4c
 ORIG_BYTES=08410091
+PATCH_BYTES=1f2003d5
 log() { echo "sf6-linkfix: $*" >&2; }
 fallback() {
   cp -- "$SRC" "$TMP" || exit 1
@@ -23,9 +24,7 @@ fallback() {
   echo "fallback: $1" > "$STATE" 2>/dev/null || true
   exit 0
 }
-[[ ! -L "$DIR" && $(stat -c %u:%a "$DIR") == 0:755 ]] || exit 1
-TMP=$(mktemp "$DIR/.prepare.XXXXXXXX") || exit 1
-trap 'rm -f -- "$TMP"' EXIT
+mkdir -p "$DIR" || exit 1
 src_sha=$(sha256sum "$SRC" | awk '{print $1}')
 if [ "$src_sha" = "$SRC_SHA" ]; then
   cp -- "$SRC" "$TMP" || exit 1

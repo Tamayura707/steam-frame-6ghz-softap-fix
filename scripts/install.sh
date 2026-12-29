@@ -13,6 +13,8 @@ exec 9>/run/sf6-linkfix.lock
 flock -n 9 || fail 'Another operation is in progress.'
 [[ $(uname -m) == aarch64 ]] || fail 'Requires Steam Frame (aarch64).'
 echo '8ddda336ddef4075737ead9178fb7a09bd55c085032b230f479171da597528c0  /usr/bin/softapmanager' | sha256sum -c -
+# Pin both files to the original DSH manual archive.
+printf '%s  %s\n' 498c399ca54bcc9cd8a8f5aa19d4e056813d9d45bf6ef8b5deb6dc058b70ab56 "$conf" a59d8540e7519f06b4a121f7ab9a11657b298c215da57dcdc9bbcebb3178cde7 "$prep" | sha256sum -c - || fail 'Manual payload mismatch. No changes made.'
 systemctl is-active --quiet softapmanager || fail 'Expected an active stock service.'
 [[ -z $(systemctl show softapmanager -p DropInPaths --value) ]] || fail 'Existing override detected. No changes made.'
 for file in "$dir" "$unit/$conf" "$unit"; do
@@ -30,10 +32,12 @@ rollback() {
 }
 trap rollback EXIT
 install -m 0755 "$prep" "$dir/$prep"
+cmp "$prep" "$dir/$prep"
 "$dir/$prep"
 echo "497b7eb540933561c534054023e2f3ea8cccf6e61c51adafc2da928861fa7486  $dst" | sha256sum -c -
 mkdir -p "$unit"
 install -m 0644 "$conf" "$unit/$conf"
+cmp "$conf" "$unit/$conf"
 systemctl daemon-reload
 systemctl restart softapmanager
 sleep 2

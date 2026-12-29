@@ -27,9 +27,7 @@ bash scripts/diagnose.sh
 
 ## [Manual patch (.zip)](../manual/sf6-linkfix-manual.zip)
 
-**v0.1.1-beta**　The manual and automatic methods now use the same files. Removing the empty `ExecStartPre=` preserves earlier startup commands. This package has not been tested on a headset. For an optional manual upgrade, verify the hash, back up both existing project files outside the service directory, replace only that pair using the permissions below and reboot. Restore the pair and reboot to roll back. Automatic installations need no update.
-
-Extract both files from the manual ZIP. Create the destination directories as root:root (0755) if missing. Copy the files with the modes below. Do not overwrite unrelated overrides or the original program.
+Extract the two files from the original on-device workaround. Create the destination directories as root:root (0755) if missing. Copy the files with the modes below. Do not overwrite existing overrides or the original program.
 
 | Headset path | Mode |
 | --- | --- |
@@ -41,6 +39,8 @@ After copying, reboot the headset. The preparation script runs at service startu
 ## Automatic alternative
 
 From the full repository on the headset, review the scripts before using sudo. Requires Bash, systemd, coreutils, flock and iw. The installer checks the original hash and attempts rollback on failure.
+
+The installer checks both files against the SHA-256 values of the original DSH manual package and copies them unchanged. The original configuration clears earlier `ExecStartPre` commands. Check for custom startup steps before installation.
 
 ```sh
 sudo bash scripts/install.sh
