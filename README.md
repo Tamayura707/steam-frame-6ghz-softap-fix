@@ -14,6 +14,14 @@ This project investigates Steam Frame 6 GHz wireless adapter connection failures
 
 The workaround uses a local copy of the original program on the headset. This project does not distribute Valve’s proprietary binaries. We verified automatic reconnection across multiple reboots on the test headset.
 
+## Why does the adapter stay on “Waiting”?
+
+**The headset’s hotspot manager, `softapmanager`, counted a 16-byte message header twice. A length then wrapped to zero, trapping the parser in a loop.** We traced this sequence on the build listed above.
+
+1. **The parser read 16 bytes too far.** During regulatory checks, the manager used a Netlink message length that already included the 16-byte header. It added the header size again when calculating the end of the message, so it continued reading past the actual end.
+2. **The step size became zero.** In the captured failure, the parser interpreted two bytes beyond the message as a length of `0xffff` (65,535). This passed the initial nonzero check. Rounding up to a multiple of four gave 65,536. Keeping only the low 16 bits turned that value into zero.
+3. **The hotspot never started.** With a step size of zero, the thread kept reading the same location. It consumed nearly one CPU core while holding a lock needed for hotspot setup. The headset never created `wlanap`, leaving the PC adapter waiting for the 6 GHz network.
+
 ## Does this match your device?
 
 Check from a headset terminal while the adapter is enabled and trying to connect. These commands only read state.
@@ -27,6 +35,6 @@ In this case, `wlanap` was missing even though the service was active. Run the s
 
 ## What changed?
 
-Profiling pointed to a busy loop during regulatory-domain processing. A local workaround corrected the message boundary used by the parser. The headset then created its access point on channel 37 and the PC joined automatically. We did not change the Windows driver or force a different country code.
+A local workaround corrected the message boundary used by the parser. The headset then created its access point on channel 37 and the PC joined automatically. We did not change the Windows driver or force a different country code.
 
 See the [test timeline and limitations](docs/validation.md). If you share results, include the OS build, AP status and CPU time delta. Remove credentials, network names and device identifiers from logs.
