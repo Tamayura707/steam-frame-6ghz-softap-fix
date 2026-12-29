@@ -48,3 +48,13 @@ In this case, `wlanap` was missing even though the service was active. Run the s
 A local workaround corrected the message boundary used by the parser. The headset then created its access point on channel 37 and the PC joined automatically. We did not change the Windows driver or force a different country code.
 
 See the [test timeline and limitations](docs/validation.md). If you share results, include the OS build, AP status and CPU time delta. Remove credentials, network names and device identifiers from logs.
+
+## Project credits and AI assistance
+
+- **Tamayura707** reproduced the fault, coordinated the investigation, reviewed the code and verified reconnection across repeated headset reboots.
+- **DSH** analyzed the runtime state, identified the parser issue and produced the original manual patch and systemd configuration.
+- **GPT (OpenAI)** assisted with log analysis and CPU profiling, wrote the diagnostic, installation and removal scripts, and prepared the multilingual documentation and releases.
+
+## License
+
+This project uses [MITNC-1.0](LICENSE) (MIT + NO CLAUDE), a source-available license. It covers only the code, configuration and documentation that the project has the right to license. It grants no rights to Valve software, binaries or trademarks. This is an independent project, unaffiliated with and not endorsed by Valve.
