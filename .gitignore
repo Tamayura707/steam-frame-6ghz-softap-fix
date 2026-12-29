@@ -1,0 +1,9 @@
+*.bin
+*.zip
+*.out
+*.log
+*.data
+.env
+evidence/
+softapmanager
+softapmanager-boundsfix
