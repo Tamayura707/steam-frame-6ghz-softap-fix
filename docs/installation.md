@@ -4,6 +4,10 @@
 
 > [!WARNING]
 > **The automatic installer and uninstaller were written by GPT and have not yet been tested on a Steam Frame. Use with caution.**
+>
+> **Automatic rollback is limited to installation.** If `install.sh` exits with an error after registering its cleanup handler, it attempts to remove the project override and restart the original service. Recovery can fail. Manual installation, uninstallation, failed Wi-Fi association and later reboots do not trigger this rollback.
+>
+> Keep a separate home Wi-Fi connection or local console available. A power loss or forced termination can prevent cleanup. A successful service start does not confirm a working link. An unknown hash can leave the override running an unpatched copy.
 
 [SteamOS 0.5.11 · 20261201.6121205](validation.md)
 
@@ -54,11 +58,15 @@ Confirm that Steam connects and wlanap is on 6 GHz. Check again after reboot. Do
 
 For manual removal, disable only this project’s override with the commands below. Verify that ExecStart points to /usr/bin/softapmanager before cleaning up project files. This also provides a recovery path if automatic rollback fails.
 
+If recovery fails, stop retrying. Check the override path below. If the project override is already absent, skip the rename. If the `.disabled` destination exists, do not overwrite it. Confirm the active executable is `/usr/bin/softapmanager` and check the adapter separately. If the service remains down, keep the remaining files for troubleshooting.
+
 ```sh
 sudo mv -n /etc/systemd/system/softapmanager.service.d/zz-sf6-boundsfix.conf /etc/systemd/system/softapmanager.service.d/zz-sf6-boundsfix.conf.disabled
 sudo systemctl daemon-reload
 sudo systemctl restart softapmanager
-systemctl show softapmanager -p ActiveState -p ExecStart
+systemctl show softapmanager -p ActiveState -p ExecStart -p MainPID
+pid=$(systemctl show softapmanager -p MainPID --value)
+[ "$pid" -gt 0 ] && sudo readlink "/proc/$pid/exe"
 ```
 
 Optional GPT uninstaller (full repository). It checks the installed files before removal.

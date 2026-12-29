@@ -10,6 +10,8 @@
 
 > [!WARNING]
 > **自动安装和卸载程序由 GPT 编写，暂未在 Steam Frame 实机上进行过测试，请谨慎使用。**
+>
+> **自动回滚仅限自动安装过程。** `install.sh` 注册清理程序后若因错误退出，会尝试移除本项目的覆盖配置并重启原服务，恢复可能失败。手动安装、卸载、Wi-Fi 连接失败或后续重启均不会触发这项回滚。
 
 [手动补丁 (.zip)](manual/sf6-linkfix-manual.zip) · [诊断与安装指南](docs/installation.zh-CN.md)
 

@@ -10,6 +10,8 @@
 
 > [!WARNING]
 > **The automatic installer and uninstaller were written by GPT and have not yet been tested on a Steam Frame. Use with caution.**
+>
+> **Automatic rollback is limited to installation.** If `install.sh` exits with an error after registering its cleanup handler, it attempts to remove the project override and restart the original service. Recovery can fail. Manual installation, uninstallation, failed Wi-Fi association and later reboots do not trigger this rollback.
 
 [Manual patch (.zip)](manual/sf6-linkfix-manual.zip) · [Diagnostics and installation](docs/installation.md)
 

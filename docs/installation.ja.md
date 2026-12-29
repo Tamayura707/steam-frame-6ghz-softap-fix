@@ -4,6 +4,10 @@
 
 > [!WARNING]
 > **自動インストーラーとアンインストーラーは GPT が作成したもので、Steam Frame の実機ではまだテストしていません。使用には十分ご注意ください。**
+>
+> **自動ロールバックは自動インストール中に限られます。** `install.sh` が終了時の処理を登録した後にエラーで終了すると、本プロジェクトの上書き設定を削除して元のサービスの再起動を試みます。復旧に失敗する場合があります。手動導入、アンインストール、Wi-Fi 接続の失敗、その後の再起動では作動しません。
+>
+> 自宅の Wi-Fi または本体端末を使える状態にしてください。電源断や強制終了時には復元処理が実行されない場合があります。サービスが起動しても接続できたとは限りません。未知のハッシュでは、上書き設定のまま未修正のコピーが起動することがあります。
 
 [SteamOS 0.5.11 · 20261201.6121205](validation.md)
 
@@ -54,11 +58,15 @@ Steam の接続状態と wlanap の 6 GHz 動作を確認し、再起動後も�
 
 手動で削除するには、以下のコマンドで本プロジェクトの設定だけを無効にします。ExecStart が /usr/bin/softapmanager に戻ったことを確認してから関連ファイルを整理してください。自動復元に失敗した場合もこの手順を使用できます。
 
+復元に失敗したら再インストールを繰り返さず、下記の設定パスを確認してください。本プロジェクトの設定ファイルがなければ名前変更を省略し、既存の `.disabled` ファイルは上書きしないでください。実行中のプログラムが `/usr/bin/softapmanager` であることと、アダプターの接続を別々に確認します。起動しない場合は調査用に残りのファイルを保管してください。
+
 ```sh
 sudo mv -n /etc/systemd/system/softapmanager.service.d/zz-sf6-boundsfix.conf /etc/systemd/system/softapmanager.service.d/zz-sf6-boundsfix.conf.disabled
 sudo systemctl daemon-reload
 sudo systemctl restart softapmanager
-systemctl show softapmanager -p ActiveState -p ExecStart
+systemctl show softapmanager -p ActiveState -p ExecStart -p MainPID
+pid=$(systemctl show softapmanager -p MainPID --value)
+[ "$pid" -gt 0 ] && sudo readlink "/proc/$pid/exe"
 ```
 
 GPT 作成の自動アンインストーラー（任意）はリポジトリ一式が必要です。削除前にファイルを照合します。

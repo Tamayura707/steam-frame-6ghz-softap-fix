@@ -4,6 +4,10 @@
 
 > [!WARNING]
 > **自动安装和卸载程序由 GPT 编写，暂未在 Steam Frame 实机上进行过测试，请谨慎使用。**
+>
+> **自动回滚仅限自动安装过程。** `install.sh` 注册清理程序后若因错误退出，会尝试移除本项目的覆盖配置并重启原服务，恢复可能失败。手动安装、卸载、Wi-Fi 连接失败或后续重启均不会触发这项回滚。
+>
+> 请保留家庭 Wi-Fi 或本地终端连接。断电或强制终止可能阻止清理。服务启动成功不代表链路已恢复。遇到未知哈希时，服务仍可能通过覆盖配置运行未打补丁的副本。
 
 [SteamOS 0.5.11 · 20261201.6121205](validation.md)
 
@@ -54,11 +58,15 @@ sudo bash scripts/install.sh
 
 手动卸载时，仅停用本项目的覆盖配置。执行下列命令并确认 ExecStart 已指向 /usr/bin/softapmanager，再清理项目文件。自动回滚失败时也可使用此方法。
 
+如果回滚失败，请停止反复安装，检查下方的配置路径。若本项目的覆盖文件已不存在，跳过重命名。若 `.disabled` 目标已存在，请勿覆盖。确认实际运行的是 `/usr/bin/softapmanager`，再单独检查适配器连接。若服务仍未启动，请保留剩余文件用于排查。
+
 ```sh
 sudo mv -n /etc/systemd/system/softapmanager.service.d/zz-sf6-boundsfix.conf /etc/systemd/system/softapmanager.service.d/zz-sf6-boundsfix.conf.disabled
 sudo systemctl daemon-reload
 sudo systemctl restart softapmanager
-systemctl show softapmanager -p ActiveState -p ExecStart
+systemctl show softapmanager -p ActiveState -p ExecStart -p MainPID
+pid=$(systemctl show softapmanager -p MainPID --value)
+[ "$pid" -gt 0 ] && sudo readlink "/proc/$pid/exe"
 ```
 
 可选的 GPT 自动卸载程序需要完整仓库，会先核对已安装文件。
