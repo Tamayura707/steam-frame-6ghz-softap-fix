@@ -50,7 +50,6 @@ systemctl show softapmanager -p ActiveState -p MainPID -p CPUUsageNSec
 
 ## 项目贡献与 AI 协作
 
-- **Tamayura707** 复现故障、协调排查、审查代码，并在头显上多次重启验证重连效果。
 - **DSH** 分析程序运行状态，定位消息解析问题，编写原版手动补丁和 systemd 配置。
 - **GPT（OpenAI）** 协助分析日志和 CPU 采样结果，编写诊断、自动安装与卸载脚本，整理三语文档并协助发布版本。
 
