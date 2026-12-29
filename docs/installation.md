@@ -27,7 +27,9 @@ bash scripts/diagnose.sh
 
 ## [Manual patch (.zip)](../manual/sf6-linkfix-manual.zip)
 
-Extract the two files from the original on-device workaround. Create the destination directories as root:root (0755) if missing. Copy the files with the modes below. Do not overwrite existing overrides or the original program.
+**v0.1.1-beta**　The manual and automatic methods now use the same files. Removing the empty `ExecStartPre=` preserves earlier startup commands. This package has not been tested on a headset. For an optional manual upgrade, verify the hash, back up both existing project files outside the service directory, replace only that pair using the permissions below and reboot. Restore the pair and reboot to roll back. Automatic installations need no update.
+
+Extract both files from the manual ZIP. Create the destination directories as root:root (0755) if missing. Copy the files with the modes below. Do not overwrite unrelated overrides or the original program.
 
 | Headset path | Mode |
 | --- | --- |

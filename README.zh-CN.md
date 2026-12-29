@@ -3,15 +3,17 @@
 # Steam Frame 6 GHz 无线适配器一直显示“等待中”
 
 > [!WARNING]
+> v0.1.1-beta 手动包尚未实机测试。
+>
 > **兼容性警告（手动版和自动版均适用）**
-> 手动修复方案仅在 Steam Frame 的 SteamOS 0.5.11（构建号 `20261201.6121205`）上通过实机验证。若构建号不同，或原始 `softapmanager` 的 SHA-256 与[安装指南](docs/installation.zh-CN.md)不一致，请勿安装。
+> 原 v0.1.0-beta 手动修复方案仅在 Steam Frame 的 SteamOS 0.5.11（构建号 `20261201.6121205`）上通过实机验证。若构建号不同，或原始 `softapmanager` 的 SHA-256 与[安装指南](docs/installation.zh-CN.md)不一致，请勿安装。
 >
 > 建议在升级 SteamOS 前卸载修复方案。如果升级后仍保留覆盖配置，遇到未知哈希时，脚本会跳过补丁，但服务仍会按覆盖配置启动未经修改的程序副本。此时 Valve 的原始服务配置并未恢复。请先确认新版本兼容性，再决定是否重新安装。
 
 > [!WARNING]
 > **自动安装和卸载程序由 GPT 编写，暂未在 Steam Frame 实机上进行过测试，请谨慎使用。**
 
-[手动补丁 (.zip)](manual/sf6-linkfix-manual.zip) · [诊断与安装指南](docs/installation.zh-CN.md)
+[手动补丁 (.zip)](manual/sf6-linkfix-manual.zip) · [v0.1.1-beta](CHANGELOG.md) · [诊断与安装指南](docs/installation.zh-CN.md)
 
 在一定条件下，头显重启后，Wi-Fi 仍可串流，但已配对的 Valve 适配器却无法重连，长时间处于等待中。
 
