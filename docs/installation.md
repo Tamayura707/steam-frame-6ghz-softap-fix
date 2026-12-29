@@ -1,50 +1,56 @@
-[English](../README.md) · [简体中文](../README.zh-CN.md) · [日本語](../README.ja.md)
+[English](installation.md) · [简体中文](installation.zh-CN.md) · [日本語](installation.ja.md) · [README](../README.md)
 
-# Steam Frame · Experimental scripts
+# Steam Frame · Diagnostics and installation
 
-**Already connected after the original workaround? Leave it installed.** No migration is required. The [device tests](validation.md) used the earlier deployment. These new wrappers have not been tested on SteamOS hardware. Use only on the tested build. Keep a separate home Wi-Fi or local console session available. Restarting the service interrupts the dedicated link.
+> [!WARNING]
+> **The automatic installer and uninstaller were written by GPT and have not yet been tested on a Steam Frame. Use with caution.**
 
-**中文**　原修复已生效时无需重装。新版脚本尚未实机验证。先通过家庭 Wi-Fi 或本地终端操作，停止串流。下列命令在头显的仓库根目录执行，依次为诊断、可选安装、验证、可选卸载。不要连续执行全部步骤。
+[SteamOS 0.5.11 · 20261201.6121205](validation.md)
 
-**日本語**　以前の修正で接続できている場合、再インストールは不要です。新しいスクリプトは実機で未検証です。配信を停止し、自宅の Wi-Fi または本体端末から操作してください。以下は本体上のリポジトリ直下で実行します。インストールと削除は必要な場合だけ行ってください。
+If the workaround already works, leave it installed. Stop streaming and keep home Wi-Fi or a local terminal available. Restarting the service disconnects the dedicated link. Choose one installation method only.
 
-## 1 · Diagnose / 诊断 / 診断
+## Check compatibility
 
-Copy the repository to the headset, preserving LF line endings. Review the scripts before granting root access. From the repository root run:
+On the headset, compare the original SHA-256 with the value below. Stop if it differs. The optional diagnostic runs from the full repository. A missing wlanap interface and about one core of CPU use for ten seconds match the observed symptoms.
 
 ```sh
-bash scripts/diagnose.sh
+sha256sum /usr/bin/softapmanager
 ```
-
-Look for a missing AP while connecting, a stable PID and almost one core of CPU time over ten seconds. The supported original SHA-256 is:
 
 ```text
 8ddda336ddef4075737ead9178fb7a09bd55c085032b230f479171da597528c0
 ```
 
-## 2 · Optional install / 可选安装 / 導入
+```sh
+bash scripts/diagnose.sh
+```
 
-Only for the stock service on Steam Frame 0.5.11 build 20261201.6121205. Requires Bash, systemd, coreutils, flock and iw. Do not bypass hash checks or remove existing overrides to force installation.
+## [Manual patch (.zip)](../manual/sf6-linkfix-manual.zip)
+
+Extract the two files from the original on-device workaround. Create the destination directories as root:root (0755) if missing. Copy the files with the modes below. Do not overwrite existing overrides or the original program.
+
+| Headset path | Mode |
+| --- | --- |
+| `/var/lib/sf6-exp/prepare-softapmanager-boundsfix.sh` | root:root · 0755 |
+| `/etc/systemd/system/softapmanager.service.d/zz-sf6-boundsfix.conf` | root:root · 0644 |
+
+After copying, reboot the headset. The preparation script runs at service startup. The archive does not include the GPT installer or uninstaller.
+
+## Automatic alternative
+
+From the full repository on the headset, review the scripts before using sudo. Requires Bash, systemd, coreutils, flock and iw. The installer checks the original hash and attempts rollback on failure.
 
 ```sh
 sudo bash scripts/install.sh
 ```
 
-The installer prepares a verified copy in `/var/lib/sf6-exp`, adds a systemd override and restarts the service. It attempts rollback on error. On later starts the preparation script copies unknown builds without patching them. A successful service start alone does not prove association.
+## Verify
 
-## 3 · Verify / 验证 / 確認
+Confirm that Steam connects and wlanap is on 6 GHz. Check again after reboot. Do not share raw logs containing credentials.
 
-Run the diagnostic again. Check that Steam reports a connected adapter and that wlanap is active on 6 GHz. Confirm automatic reconnection after a normal reboot when convenient. Do not post raw journals; they can include the hotspot passphrase.
+## Remove
 
-## 4 · Optional uninstall / 可选卸载 / 削除
-
-```sh
-sudo bash scripts/uninstall.sh
-```
-
-The uninstaller recognizes this version and the exact original lab script/configuration pair. It removes the override and checks the running executable before cleaning up known files. If files differ, stop and review the changes.
-
-If startup or rollback fails, inspect the service locally. Only if the following override belongs to this project, disable it by renaming it to a non-conf suffix, then reload and restart:
+For manual removal, disable only this project’s override with the commands below. Verify that ExecStart points to /usr/bin/softapmanager before cleaning up project files. This also provides a recovery path if automatic rollback fails.
 
 ```sh
 sudo mv -n /etc/systemd/system/softapmanager.service.d/zz-sf6-boundsfix.conf /etc/systemd/system/softapmanager.service.d/zz-sf6-boundsfix.conf.disabled
@@ -53,4 +59,8 @@ sudo systemctl restart softapmanager
 systemctl show softapmanager -p ActiveState -p ExecStart
 ```
 
-Confirm the executable is `/usr/bin/softapmanager`. This emergency procedure leaves the working directory intact.
+Optional GPT uninstaller (full repository). It checks the installed files before removal.
+
+```sh
+sudo bash scripts/uninstall.sh
+```
