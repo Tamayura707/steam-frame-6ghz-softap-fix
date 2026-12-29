@@ -2,10 +2,12 @@
 
 # Steam Frame 6 GHz · Wireless Adapter stuck on “Waiting”
 
-After a headset reboot, streaming over home Wi-Fi still worked, but the paired Valve adapter could not reconnect. On the affected headset, a local change to `softapmanager` restored automatic 6 GHz association with the region left at **JP**.
+After a headset reboot, the paired Valve wireless adapter may stay on “Waiting” and fail to reconnect even while streaming over home Wi-Fi still works.
 
 **Unofficial case study · SteamOS 0.5.11 · build 20261201.6121205**  
-This repository documents the investigation. It contains no installer or Valve binaries.
+This project investigates Steam Frame 6 GHz wireless adapter connection failures and explains how to diagnose the issue and restore automatic reconnection across reboots.
+
+The workaround uses a local copy of the original program on the headset. This project does not distribute Valve’s proprietary binaries. We verified automatic reconnection across multiple reboots on the test headset. An installer is being prepared.
 
 ## Does this match your device?
 
